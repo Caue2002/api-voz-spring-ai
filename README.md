@@ -59,23 +59,29 @@ através das anotações `@Tool`, o que deixa o domínio testável e independent
 
 - JDK 25 ou superior
 - Chave gratuita do Google AI Studio em https://aistudio.google.com/apikey (`GEMINI_API_KEY`)
-- Docker, apenas se quiser usar MySQL de verdade
+- Docker, apenas se quiser usar MySQL
 
-### Opção 1: com Docker (MySQL)
+Dica: se preferir, guarde a chave num arquivo `.env` na raiz do projeto e carregue antes de rodar
+(`set -a && source .env && set +a` no bash, ou `$env:GEMINI_API_KEY="..."` no PowerShell).
+
+### Opção 1: sem Docker (padrão, H2 em memória)
+
+O projeto sobe direto com H2 embutido. Os dados somem quando a aplicação reinicia.
 
 ```bash
-docker compose up -d
 export GEMINI_API_KEY="sua_chave"   # PowerShell: $env:GEMINI_API_KEY="sua_chave"
 ./gradlew bootRun
 ```
 
-### Opção 2: sem Docker (H2 em memória)
-
-Se não tiver Docker instalado, dá para rodar com H2. Os dados somem quando a aplicação reinicia.
+### Opção 2: com Docker (MySQL)
 
 ```bash
+docker compose up -d
 export GEMINI_API_KEY="sua_chave"
-./gradlew bootRun --args='--spring.docker.compose.enabled=false --spring.datasource.url=jdbc:h2:mem:devdb;DB_CLOSE_DELAY=-1 --spring.datasource.driver-class-name=org.h2.Driver --spring.datasource.username=sa --spring.datasource.password='
+export SPRING_DATASOURCE_URL=jdbc:mysql://localhost:3307/transaction
+export SPRING_DATASOURCE_USERNAME=app
+export SPRING_DATASOURCE_PASSWORD=app
+./gradlew bootRun
 ```
 
 ### Produção (containerizado)
